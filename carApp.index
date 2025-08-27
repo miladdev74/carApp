@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>کنترل سرویس‌های دوره‌ای خودرو</title>
+  <!-- Persian Font -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a7dda76f6e.js" crossorigin="anonymous"></script>
+  <!-- Material Icons -->
+
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --card:#111827;        /* gray-900 */
+      --muted:#94a3b8;       /* slate-400 */
+      --text:#e5e7eb;        /* gray-200 */
+      --accent:#f59e0b;      /* amber-500 */
+      --accent-2:#22c55e;    /* green-500 */
+      --danger:#ef4444;      /* red-500 */
+      --warning:#f97316;     /* orange-500 */
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg, #0b1227 0%, #0f172a 100%);
+      color:var(--text);
+      font-family:"Vazirmatn", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    /* Top App Bar */
+    .appbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(1.2) blur(10px);
+      background:rgba(15,23,42,.7);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .appbar-inner{
+      max-width:1100px; margin:auto; padding:12px 16px; display:flex; align-items:center; gap:14px;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px}
+    .brand .material-icons-round{color:var(--accent)}
+    .spacer{flex:1}
+    .tabs{
+      display:flex; gap:6px; background:rgba(255,255,255,.05); padding:6px; border-radius:999px;
+      box-shadow:var(--shadow);
+    }
+    .tab{ 
+      cursor:pointer; border:none; background:transparent; color:var(--text);
+      padding:10px 16px; border-radius:999px; font-weight:600; transition:.2s ease; font-size:14px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .tab[aria-selected="true"]{ background:var(--accent); color:#1f2937; }
+    .tab:hover{opacity:.9}
+
+    /* Container */
+    .container{ max-width:1100px; margin:22px auto; padding:0 16px; }
+
+    /* Cards */
+    .grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+    @media (min-width:800px){ .grid{ grid-template-columns:1.2fr 1fr; } }
+
+    .card{ background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .card-header{ display:flex; align-items:center; gap:10px; padding:16px; border-bottom:1px dashed rgba(255,255,255,.06); }
+    .card-header .material-icons-round{ color:var(--accent); }
+    .card-body{ padding:16px; }
+
+    .row{ display:grid; gap:12px; grid-template-columns:1fr; }
+    @media (min-width:600px){ .row{ grid-template-columns:repeat(2,1fr);} }
+
+    label{ font-size:13px; color:var(--muted); margin-bottom:6px; display:block; }
+    input, select{
+      width:100%; background:#0b1020; color:var(--text);
+      border:1px solid rgba(255,255,255,.08); border-radius:12px;
+      padding:12px 12px; outline:none; font-size:14px; transition:.15s ease;
+    }
+    input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(245,158,11,.25) }
+
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--accent); color:#1f2937; border:none; cursor:pointer; font-weight:800;
+      padding:12px 16px; border-radius:12px; transition:.2s ease; box-shadow:var(--shadow);
+    }
+    .btn:hover{ transform:translateY(-1px); }
+    .btn.ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.12); }
+    .btn.danger{ background:var(--danger); color:white; }
+
+    /* Status badges */
+    .badge{ display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+    .badge.ok{ background:rgba(34,197,94,.15); color:#bbf7d0; border:1px solid rgba(34,197,94,.35); }
+    .badge.warn{ background:rgba(249,115,22,.15); color:#fed7aa; border:1px solid rgba(249,115,22,.35); }
+    .badge.danger{ background:rgba(239,68,68,.15); color:#fecaca; border:1px solid rgba(239,68,68,.35); }
+    .calendar{color: #fff;}
+    /* Alert */
+    .alert{ display:none; margin:16px 0; padding:14px; border-radius:14px; border:1px dashed rgba(255,255,255,.2); }
+    .alert.show{ display:block; }
+    .alert.warn{ background:rgba(249,115,22,.08); }
+    .alert.danger{ background:rgba(239,68,68,.08); }
+
+    .kpi{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .kpi .tile{
+      padding:16px; border-radius:16px; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .tile h4{ margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:600; }
+    .tile p{ margin:0; font-size:20px; font-weight:800; letter-spacing:.2px; }
+
+    /* Progress */
+    .progress{ height:10px; background:rgba(255,255,255,.06); border-radius:999px; overflow:hidden; }
+    .progress > span{ display:block; height:100%; background:var(--accent); width:0%; transition:width .6s ease; }
+
+    /* Footer note */
+    .note{ color:var(--muted); font-size:12px; margin-top:10px; }
+    
+
+    /* Hidden sections */
+    [hidden]{ display:none !important; }
+  </style>
+</head>
+<body>
+  <!-- App Bar -->
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <i class="fa-sharp fa-solid fa-car"></i>
+        
+        <span>دستیار سرویس خودرو</span>
+      </div>
+      <div class="spacer"></div>
+      <nav class="tabs" role="tablist" aria-label="منو">
+        <button class="tab" role="tab" aria-selected="true" data-tab="status">
+          <i class="fa-solid fa-circle-info"></i>
+          وضعیت خودروی من
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="edit">
+          <i class="fa-solid fa-pen"></i>
+          ویرایش اطلاعات
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Status View -->
+    <section id="tab-status" class="grid" role="tabpanel" aria-labelledby="status" >
+      <!-- Left: Summary & KPIs -->
+      <div class="card">
+        <div class="card-header">
+          <i class="fa-solid fa-calendar-check"></i>
+          <strong>مرور وضعیت</strong>
+        </div>
+        <div class="card-body">
+
+          <div id="oilAlert" class="alert warn">
+            <strong>یادآوری:</strong> کارکرد از آخرین ثبت به 2000 کیلومتر رسیده است — <b>تعویض روغن موتور</b> را انجام دهید.
+          </div>
+
+          <div class="kpi">
+            <div class="tile">
+              <h4>کیلومتر اولیه ثبت‌شده</h4>
+              <p id="kpi-initial">—</p>
+              <div class="note" id="kpi-initial-date">—</div>
+            </div>
+            <div class="tile">
+              <h4>کیلومتر فعلی</h4>
+              <p id="kpi-current">—</p>
+              <div class="note" id="kpi-current-date">—</div>
+            </div>
+            <div class="tile">
+              <h4>میزان کارکرد (از ثبت قبلی)</h4>
+              <p id="kpi-delta">—</p>
+              <div class="progress" aria-label="پیشرفت تا سرویس روغن">
+                <span id="progress-oil" style="width:0%"></span>
+              </div>
+              <div class="note">آستانه تعویض روغن: 2000 کیلومتر</div>
+            </div>
+            <div class="tile">
+              <h4>زمان سپری‌شده</h4>
+              <p id="kpi-days">—</p>
+              <div class="note">روز از تاریخ ثبت اولیه</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+      <!-- Right: Quick actions & Standards -->
+      <div class="card">
+        <div class="card-header">
+          <i class="fa-solid fa-clock"></i>
+          <strong>یادآورهای استاندارد (قابل تغییر)</strong>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div>
+              <label for="th-oil">تعویض روغن موتور (km)</label>
+              <input id="th-oil" type="number" min="500" step="100" value="2000">
+            </div>
+            <div>
+              <label for="th-tire"> تعوض تسمه تایم (km)</label>
+              <input id="th-tire" type="number" min="1000" step="500" value="40000">
+            </div>
+            <div>
+              <label for="th-air">فیلتر هوا (km)</label>
+              <input id="th-air" type="number" min="2000" step="500" value="15000">
+            </div>
+            <div>
+              <label for="th-brake">بررسی سیستم ترمز (km)</label>
+              <input id="th-brake" type="number" min="5000" step="1000" value="40000">
+            </div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="save-std" class="btn">
+              <i class="fa-solid fa-bookmark"></i>
+              ذخیره آستانه‌ها
+            </button>
+            <button id="reset-std" class="btn ghost">
+              <i class="fa-solid fa-rotate-right"></i>
+              بازنشانی پیش‌فرض‌ها
+            </button>
+          </div>
+          <p class="note">* مقادیر پیش‌فرض قابل ویرایش‌اند. برای خودرو و شرایط رانندگی خود تنظیم کنید.</p>
+        </div>
+      </div>
+    </section>
+   
+
+    <!-- Edit View -->
+    <section id="tab-edit" class="grid" role="tabpanel" aria-labelledby="edit" hidden>
+      <div class="card" style="grid-column:1 / -1">
+        <div class="card-header">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <strong>ثبت/ویرایش کیلومتر و تاریخ</strong>
+        </div>
+        <div class="card-body">
+          <form id="odo-form">
+            <div class="row">
+              <div>
+                <label for="initial-odo">کیلومتر اولیه *</label>
+                <input id="initial-odo" type="number" min="0" placeholder="مثلاً 12000" required>
+              </div>
+              <div>
+                <label for="initial-date">تاریخ ثبت اولیه *</label>
+                <input id="initial-date" type="date" required class="calendar">
+              </div>
+              <div>
+                <label for="current-odo">کیلومتر فعلی (برای محاسبه کارکرد)</label>
+                <input id="current-odo" type="number" min="0" placeholder="مثلاً 14150">
+              </div>
+              <div>
+                <label for="current-date">تاریخ ثبت فعلی</label>
+                <input id="current-date" type="date" class="calendar" >
+              </div>
+            </div>
+            <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn" type="submit">
+                <i class="fa-solid fa-check"></i>
+              ذخیره  
+              </button>
+              <button class="btn danger" type="button" id="clear-all">
+                <i class="fa-solid fa-trash"></i>
+                پاک‌کردن همه داده‌ها
+              </button>
+            </div>
+            <p class="note">* داده‌ها فقط روی همین مرورگر ذخیره می‌شود و دائمی است مگر اینکه پاک کنید.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---- Storage Keys
+    const KEYS = {
+      initialOdo: 'car.initialOdo',
+      initialDate: 'car.initialDate',
+      currentOdo: 'car.currentOdo',
+      currentDate: 'car.currentDate',
+      thresholds: 'car.thresholds'
+    };
+
+    // ---- Elements
+    const tabs = document.querySelectorAll('.tab');
+    const statusView = document.getElementById('tab-status');
+    const editView = document.getElementById('tab-edit');
+
+    const kpiInitial = document.getElementById('kpi-initial');
+    const kpiInitialDate = document.getElementById('kpi-initial-date');
+    const kpiCurrent = document.getElementById('kpi-current');
+    const kpiCurrentDate = document.getElementById('kpi-current-date');
+    const kpiDelta = document.getElementById('kpi-delta');
+    const kpiDays = document.getElementById('kpi-days');
+    const progressOil = document.getElementById('progress-oil');
+    const oilAlert = document.getElementById('oilAlert');
+
+    const form = document.getElementById('odo-form');
+    const initialOdoInput = document.getElementById('initial-odo');
+    const initialDateInput = document.getElementById('initial-date');
+    const currentOdoInput = document.getElementById('current-odo');
+    const currentDateInput = document.getElementById('current-date');
+
+    const thOil = document.getElementById('th-oil');
+    const thTire = document.getElementById('th-tire');
+    const thAir = document.getElementById('th-air');
+    const thBrake = document.getElementById('th-brake');
+    const saveStdBtn = document.getElementById('save-std');
+    const resetStdBtn = document.getElementById('reset-std');
+    const clearAllBtn = document.getElementById('clear-all');
+
+    // ---- Helpers
+    const fmt = new Intl.NumberFormat('fa-IR');
+    function daysBetween(aIso, bIso){
+      if(!aIso || !bIso) return null;
+      const a = new Date(aIso), b = new Date(bIso);
+      const ms = Math.abs(b - a);
+      return Math.round(ms / (1000*60*60*24));
+    }
+
+    function loadThresholds(){
+      const saved = localStorage.getItem(KEYS.thresholds);
+      let th = { oil:2000, tire:8000, air:15000, brake:40000 };
+      if(saved){
+        try{ th = { ...th, ...JSON.parse(saved) }; }catch(err){ console.warn('bad thresholds'); }
+      }
+      thOil.value = th.oil; thTire.value = th.tire; thAir.value = th.air; thBrake.value = th.brake;
+      return th;
+    }
+
+    function saveThresholds(){
+      const th = { oil:+thOil.value||2000, tire:+thTire.value||8000, air:+thAir.value||15000, brake:+thBrake.value||40000 };
+      localStorage.setItem(KEYS.thresholds, JSON.stringify(th));
+      return th;
+    }
+
+    function resetThresholds(){
+      localStorage.removeItem(KEYS.thresholds);
+      loadThresholds();
+      updateStatus();
+    }
+
+    // ---- Tabs
+    tabs.forEach(t=>{
+      t.addEventListener('click', ()=>{
+        tabs.forEach(x=>x.setAttribute('aria-selected','false'));
+        t.setAttribute('aria-selected','true');
+        const name = t.dataset.tab;
+        statusView.hidden = name!== 'status';
+        editView.hidden = name!== 'edit';
+      });
+    });
+
+    // ---- Form submit: save to localStorage
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const initialOdo = +initialOdoInput.value;
+      const initialDate = initialDateInput.value;
+      if(Number.isNaN(initialOdo) || !initialDate){
+        alert('لطفاً کیلومتر اولیه و تاریخ را وارد کنید');
+        return;
+      }
+      localStorage.setItem(KEYS.initialOdo, String(initialOdo));
+      localStorage.setItem(KEYS.initialDate, initialDate);
+
+      if(currentOdoInput.value){
+        localStorage.setItem(KEYS.currentOdo, String(+currentOdoInput.value));
+        localStorage.setItem(KEYS.currentDate, currentDateInput.value || new Date().toISOString().slice(0,10));
+      }
+      updateStatus();
+      alert('ذخیره شد.');
+    });
+
+    clearAllBtn.addEventListener('click', ()=>{
+      if(confirm('همه‌ی داده‌های ذخیره‌شده حذف شود؟')){
+        Object.values(KEYS).forEach(k=> localStorage.removeItem(k));
+        updateStatus();
+        form.reset();
+      }
+    });
+
+    saveStdBtn.addEventListener('click', ()=>{ saveThresholds(); updateStatus(); });
+    resetStdBtn.addEventListener('click', ()=>{ resetThresholds(); });
+
+    // ---- Update UI based on storage
+    function updateStatus(){
+      const th = loadThresholds();
+      const initialOdo = +(localStorage.getItem(KEYS.initialOdo) || '');
+      const initialDate = localStorage.getItem(KEYS.initialDate) || '';
+      const currentOdo = +(localStorage.getItem(KEYS.currentOdo) || '');
+      const currentDate = localStorage.getItem(KEYS.currentDate) || '';
+
+      // Fill form with existing values
+      initialOdoInput.value = initialOdo || '';
+      initialDateInput.value = initialDate || '';
+      currentOdoInput.value = currentOdo || '';
+      currentDateInput.value = currentDate || '';
+
+      // KPIs
+      kpiInitial.textContent = Number.isFinite(initialOdo) && initialOdo >= 0 ? fmt.format(initialOdo) + ' km' : '—';
+      kpiInitialDate.textContent = initialDate ? `تاریخ: ${initialDate}` : '—';
+
+      kpiCurrent.textContent = Number.isFinite(currentOdo) && currentOdo > 0 ? fmt.format(currentOdo) + ' km' : '—';
+      kpiCurrentDate.textContent = currentDate ? `تاریخ: ${currentDate}` : '—';
+
+      let delta = null;
+      if(Number.isFinite(initialOdo) && Number.isFinite(currentOdo) && currentOdo >= initialOdo){
+        delta = currentOdo - initialOdo;
+      }
+      kpiDelta.textContent = (delta!==null) ? fmt.format(delta) + ' km' : '—';
+
+      const days = daysBetween(initialDate, currentDate || new Date().toISOString().slice(0,10));
+      kpiDays.textContent = (days!==null) ? fmt.format(days) + ' روز' : '—';
+
+      // Progress & Alerts
+      const oilPct = delta!==null ? Math.min(100, Math.round((delta / th.oil) * 100)) : 0;
+      progressOil.style.width = oilPct + '%';
+
+      if(delta!==null && delta >= th.oil){
+        oilAlert.classList.add('show');
+        oilAlert.classList.toggle('danger', delta >= th.oil*1.2);
+      } else {
+        oilAlert.classList.remove('show','danger');
+      }
+    }
+
+    // Initialize
+    loadThresholds();
+    updateStatus();
+  </script>
+</body>
+</html>
